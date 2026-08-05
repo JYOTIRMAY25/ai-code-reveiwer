@@ -1,0 +1,25 @@
+/.venv
+venv/
+__pycache__/
+*.pyc
+.vscode/
+node_modules/
+dist/
+.DS_Store
+*.log
+/*.egg-info
+# OS metadata files
+.DS_Store
+Thumbs.db
+
+# Node dependencies & logs
+node_modules/
+npm-debug.log*
+
+# IDE settings
+.vscode/
+.idea/
+
+# Local Environment / API Keys
+.env
+.env.local
