@@ -69,3 +69,19 @@ An intelligent, web-based **AI Code Reviewer** and **Security Auditor** supporti
 ## 📄 License
 
 Distributed under the MIT License. See `LICENSE` for more information.
+---
+
+## 🔧 Python Backend (Optional)
+
+This repository includes a small Flask backend that exposes an `/api/analyze` endpoint and can serve the static frontend.
+
+Run the backend (requires Python 3.8+):
+
+```bash
+python -m venv .venv
+source .venv/bin/activate   # or `.venv\Scripts\activate` on Windows
+pip install -r requirements.txt
+python backend/app.py
+```
+
+Then open http://localhost:8000 in your browser. The frontend will call `/api/analyze` for heuristic analysis, with a client-side fallback if the backend is not reachable.

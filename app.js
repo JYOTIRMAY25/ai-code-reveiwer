@@ -163,12 +163,42 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     try {
-      currentAnalysis = await window.codeAnalyzer.analyze(code, language);
+      // Try backend analyze endpoint first
+      try {
+        const resp = await fetch('/api/analyze', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ code, language })
+        });
+
+        if (!resp.ok) throw new Error(`Server responded ${resp.status}`);
+        const data = await resp.json();
+        if (data && !data.error) {
+          currentAnalysis = data;
+        } else {
+          throw new Error(data && data.error ? data.error : 'Empty response from server');
+        }
+      } catch (backendErr) {
+        // Fallback to client-side analyzer if backend is unavailable
+        console.warn('Backend analyze failed, falling back to client analyzer', backendErr);
+        if (window.codeAnalyzer && typeof window.codeAnalyzer.analyze === 'function') {
+          currentAnalysis = await window.codeAnalyzer.analyze(code, language);
+        } else {
+          throw backendErr;
+        }
+      }
+
       renderResults(currentAnalysis);
       updateLineNumbers();
     } catch (err) {
-      console.error("Analysis Error:", err);
-      alert("Error analyzing code: " + err.message);
+      console.error('Analysis Error:', err);
+      alert('Error analyzing code: ' + (err.message || err));
+    } finally {
+      if (analyzeBtn) {
+        analyzeBtn.disabled = false;
+        analyzeBtn.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0z"/><path d="M12 8v4l3 3"/></svg> Analyze Code`;
+      }
+    }
     } finally {
       if (analyzeBtn) {
         analyzeBtn.disabled = false;
@@ -193,19 +223,43 @@ document.addEventListener("DOMContentLoaded", () => {
         scoreRingCircle.style.stroke = "#10b981"; // Emerald
       } else if (res.qualityScore >= 60) {
         scoreRingCircle.style.stroke = "#f59e0b"; // Amber
-      } else {
-        scoreRingCircle.style.stroke = "#ef4444"; // Red
+      try {
+        // Try backend analyze endpoint first
+        try {
+          const resp = await fetch('/api/analyze', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ code, language })
+          });
+
+          if (!resp.ok) throw new Error(`Server responded ${resp.status}`);
+          const data = await resp.json();
+          if (data && !data.error) {
+            currentAnalysis = data;
+          } else {
+            throw new Error(data && data.error ? data.error : 'Empty response from server');
+          }
+        } catch (backendErr) {
+          // Fallback to client-side analyzer if backend is unavailable
+          console.warn('Backend analyze failed, falling back to client analyzer', backendErr);
+          if (window.codeAnalyzer && typeof window.codeAnalyzer.analyze === 'function') {
+            currentAnalysis = await window.codeAnalyzer.analyze(code, language);
+          } else {
+            throw backendErr;
+          }
+        }
+
+        renderResults(currentAnalysis);
+        updateLineNumbers();
+      } catch (err) {
+        console.error('Analysis Error:', err);
+        alert('Error analyzing code: ' + (err.message || err));
+      } finally {
+        if (analyzeBtn) {
+          analyzeBtn.disabled = false;
+          analyzeBtn.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0z"/><path d="M12 8v4l3 3"/></svg> Analyze Code`;
+        }
       }
-    }
-
-    // Security Grade
-    if (securityGradeBadge) {
-      securityGradeBadge.textContent = `Grade ${res.securityGrade}`;
-      securityGradeBadge.className = `grade-badge grade-${res.securityGrade.toLowerCase()}`;
-    }
-
-    // Metrics Breakdown
-    if (complexityVal) complexityVal.textContent = res.cyclomaticComplexity;
     if (readabilityVal) readabilityVal.textContent = `${res.readabilityScore}%`;
     if (maintainabilityVal) maintainabilityVal.textContent = `${res.maintainabilityIndex}%`;
     if (performanceVal) performanceVal.textContent = `${res.performanceScore}%`;
