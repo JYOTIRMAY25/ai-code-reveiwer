@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Code Reviewer - Universal Security & Quality Auditor</title>
+  <meta name="description" content="AI-powered multi-language code reviewer for Python, JS/TS, C++, Java, Go, Rust, C#, PHP, Ruby, SQL, Shell, HTML/CSS.">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <!-- Top Navigation Header -->
+  <header class="app-header">
+    <div class="brand-container">
+      <div class="brand-logo">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <path d="M16 18l6-6-6-6M8 6l-6 6 6 6"/>
+        </svg>
+      </div>
+      <h1 class="brand-title">Universal AI Code Reviewer</h1>
+    </div>
+
+    <div class="header-controls">
+      <!-- Preset Dropdown -->
+      <select id="presetSelect" class="select-control" aria-label="Select Code Preset">
+        <option value="" disabled selected>-- Select Vulnerable Code Sample --</option>
+      </select>
+
+      <!-- Universal Language Selector (15+ Languages) -->
+      <select id="languageSelect" class="select-control" aria-label="Select Language">
+        <option value="python">Python</option>
+        <option value="javascript">JavaScript / Node.js</option>
+        <option value="typescript">TypeScript</option>
+        <option value="cpp">C++ / C</option>
+        <option value="java">Java</option>
+        <option value="go">Go</option>
+        <option value="rust">Rust</option>
+        <option value="csharp">C# (.NET)</option>
+        <option value="php">PHP</option>
+        <option value="ruby">Ruby</option>
+        <option value="swift">Swift</option>
+        <option value="kotlin">Kotlin</option>
+        <option value="sql">SQL</option>
+        <option value="bash">Shell / Bash</option>
+        <option value="html">HTML / CSS</option>
+      </select>
+
+      <!-- File Upload -->
+      <label class="btn-icon-text btn-secondary">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+        Upload File
+        <input type="file" id="fileUpload" style="display: none;">
+      </label>
+
+      <!-- Settings / API Key -->
+      <button id="openSettingsBtn" class="btn-icon-text btn-secondary">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        API Key
+      </button>
+
+      <!-- Analyze Code Primary Action -->
+      <button id="analyzeBtn" class="btn-icon-text btn-primary">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0z"/><path d="M12 8v4l3 3"/></svg>
+        Analyze Code
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <main class="app-container">
+
+    <!-- Left Panel: Code Workspace & Tabs -->
+    <section class="workspace-panel">
+      <div class="workspace-toolbar">
+        <div class="tabs-group">
+          <button id="tabEditorBtn" class="tab-btn active">Source Code</button>
+          <button id="tabDiffBtn" class="tab-btn">Visual Refactoring Diff</button>
+          <button id="tabSecurityBtn" class="tab-btn">OWASP Security Audit</button>
+          <button id="tabUnitTestBtn" class="tab-btn">Generated Unit Tests</button>
+        </div>
+
+        <div style="display: flex; gap: 0.5rem;">
+          <button id="applyFixBtn" class="btn-icon-text btn-secondary" style="padding: 0.35rem 0.75rem; font-size: 0.8rem;">
+            ✨ Apply Refactored Fix
+          </button>
+          <button id="exportReportBtn" class="btn-icon-text btn-secondary" style="padding: 0.35rem 0.75rem; font-size: 0.8rem;">
+            📥 Export Report
+          </button>
+        </div>
+      </div>
+
+      <!-- Editor View -->
+      <div id="editorView" class="editor-container">
+        <div id="lineNumbers" class="line-numbers"></div>
+        <textarea id="codeEditor" class="code-textarea" spellcheck="false" placeholder="Paste your source code in ANY programming language here..."></textarea>
+      </div>
+
+      <!-- Visual Diff View -->
+      <div id="diffView" class="diff-view-container">
+        <div id="diffContainer"></div>
+      </div>
+
+      <!-- Security Audit View -->
+      <div id="securityView" class="security-view-container">
+        <div id="securityReportContainer"></div>
+      </div>
+
+      <!-- Generated Unit Tests View -->
+      <div id="unitTestView" style="display:none; flex-direction:column; padding:1.5rem; flex:1;">
+        <h3 style="margin-bottom:0.75rem; font-size:1.1rem; color:var(--text-main);">🧪 Auto-Generated Unit Test Suite</h3>
+        <textarea id="unitTestCodeArea" class="code-textarea" style="flex:1; background:rgba(5, 8, 15, 0.95); border:1px solid var(--border-color); border-radius:8px; padding:1rem; font-family:var(--font-code);" readonly></textarea>
+      </div>
+    </section>
+
+    <!-- Right Panel: Review Dashboard -->
+    <aside class="review-panel">
+
+      <!-- Quality Scorecard -->
+      <div class="scorecard-card">
+        <div class="scorecard-header">
+          <h3 style="font-size: 1.1rem;">Code Health Scorecard</h3>
+          <span id="securityGradeBadge" class="grade-badge grade-a">Grade A</span>
+        </div>
+
+        <div class="score-display">
+          <div class="score-ring">
+            <svg>
+              <circle class="bg" cx="45" cy="45" r="38"/>
+              <circle id="scoreRingCircle" class="meter" cx="45" cy="45" r="38"/>
+            </svg>
+            <div id="qualityScoreValue" class="score-value">--</div>
+          </div>
+
+          <div>
+            <h4 style="font-size: 1rem; margin-bottom: 0.25rem;">Quality Index</h4>
+            <p id="reviewSummaryText" style="font-size: 0.82rem; color: var(--text-muted); line-height: 1.4;">
+              Select or paste code to inspect health metrics.
+            </p>
+          </div>
+        </div>
+
+        <!-- Metrics Grid -->
+        <div class="metrics-grid">
+          <div class="metric-item">
+            <div class="metric-label">Cyclomatic Complexity</div>
+            <div id="complexityVal" class="metric-val">--</div>
+          </div>
+          <div class="metric-item">
+            <div class="metric-label">Readability Index</div>
+            <div id="readabilityVal" class="metric-val">--</div>
+          </div>
+          <div class="metric-item">
+            <div class="metric-label">Maintainability Index</div>
+            <div id="maintainabilityVal" class="metric-val">--</div>
+          </div>
+          <div class="metric-item">
+            <div class="metric-label">Performance Rating</div>
+            <div id="performanceVal" class="metric-val">--</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Line-by-Line Issue Annotations -->
+      <div class="issues-panel">
+        <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:0.75rem;">
+          <h3 style="font-size: 1rem;">Detected Issues</h3>
+          <div style="display:flex; gap:0.25rem;">
+            <button id="filterAllBtn" class="tab-btn active" style="padding:0.2rem 0.5rem; font-size:0.75rem;">All</button>
+            <button id="filterCriticalBtn" class="tab-btn" style="padding:0.2rem 0.5rem; font-size:0.75rem;">Critical</button>
+            <button id="filterSecurityBtn" class="tab-btn" style="padding:0.2rem 0.5rem; font-size:0.75rem;">Security</button>
+          </div>
+        </div>
+
+        <div id="issuesList" class="issues-list">
+          <p style="font-size: 0.85rem; color: var(--text-dim); text-align: center; margin-top: 2rem;">
+            Click "Analyze Code" to perform security and quality checks.
+          </p>
+        </div>
+      </div>
+
+      <!-- AI Assistant Chat Widget -->
+      <div class="chat-panel">
+        <h4 style="font-size: 0.9rem; font-weight: 600; margin-bottom: 0.5rem; display: flex; align-items: center; gap: 0.4rem;">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          Ask AI Assistant
+        </h4>
+        <div id="chatMessages" class="chat-messages">
+          <div class="chat-msg msg-assistant">
+            <div class="msg-author">AI Reviewer</div>
+            <div class="msg-body">Ask me any question about the code, unit tests, or optimization tips!</div>
+          </div>
+        </div>
+        <div class="chat-input-row">
+          <input type="text" id="chatInput" class="chat-input" placeholder="Ask AI about this code...">
+          <button id="sendChatBtn" class="btn-icon-text btn-primary" style="padding: 0.5rem 0.85rem;">Send</button>
+        </div>
+      </div>
+
+    </aside>
+  </main>
+
+  <!-- Settings Modal (Gemini API Key) -->
+  <div id="settingsModal" class="modal-overlay">
+    <div class="modal-card">
+      <h3>AI Reviewer Engine Settings</h3>
+      <p style="font-size: 0.85rem; color: var(--text-muted);">
+        By default, the app uses a fast local heuristic AI engine. You can optionally paste your <strong>Gemini API Key</strong> below for deep LLM reasoning.
+      </p>
+      <div>
+        <label style="font-size: 0.8rem; display: block; margin-bottom: 0.4rem;">Gemini API Key (Optional)</label>
+        <input type="password" id="apiKeyInput" class="input-field" placeholder="AIzaSy...">
+      </div>
+      <div style="display: flex; justify-content: flex-end; gap: 0.75rem;">
+        <button id="closeSettingsBtn" class="btn-icon-text btn-secondary">Cancel</button>
+        <button id="saveApiKeyBtn" class="btn-icon-text btn-primary">Save Settings</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="presets.js"></script>
+  <script src="analyzer.js"></script>
+  <script src="diff.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
